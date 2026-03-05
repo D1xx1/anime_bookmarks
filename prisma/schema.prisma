@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  password      String?
+  role          String    @default("USER") // USER, ADMIN
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  listEntries   ListEntry[]
+}
+
+model Anime {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  imageUrl    String?
+  kodikUrl    String?  // URL for the player (e.g., https://kodik.info/...)
+  status      String   @default("ONGOING") // ONGOING, COMPLETED
+  episodes    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  listEntries ListEntry[]
+}
+
+model ListEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  animeId   String
+  status    String   // WATCHING, COMPLETED, PLANNED, DROPPED, PAUSED
+  score     Int?
+  progress  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime     Anime    @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+}
